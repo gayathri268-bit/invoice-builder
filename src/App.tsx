@@ -34,6 +34,7 @@ function App() {
   });
 
   const invoiceRef = useRef<HTMLFormElement>(null);
+  const buttonRef = useRef<HTMLDivElement>(null);
 
   const addItem = () => {
     formik.setFieldValue("items", [
@@ -65,27 +66,54 @@ function App() {
     try {
 
       if (!invoiceRef.current) return;
+      buttonRef.current!.style.display = "none";
 
-      const dataUrl = await toPng(invoiceRef.current);
+      await new Promise(resolve =>
+        setTimeout(resolve, 100)
+      );
+
+      const dataUrl = await toPng(invoiceRef.current, {
+        pixelRatio: 2,
+        backgroundColor: "#0f172a",
+      });
 
       const img = new Image();
       img.src = dataUrl;
 
+
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "px",
-        format: [img.width, img.height],
+        format: "a4",
       });
 
       const pdfWidth = pdf.internal.pageSize.getWidth();
 
       img.onload = () => {
+        const pdfHeight = (img.height * pdfWidth) / img.width;
+       
+       pdf.setFillColor(15, 23, 42);
+       pdf.rect(
+        0,
+        0,
+        pdf.internal.pageSize.getWidth(),
+        pdf.internal.pageSize.getHeight(),
+        "F"
+       )
 
-        const _pdfHeight = (img.height * pdfWidth) / img.width;
+        pdf.addImage(
+          dataUrl,
+          "PNG",
+          0,
+          0,
+          pdfWidth,
+          pdfHeight
+        );
 
-        pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, _pdfHeight);
+        pdf.save(`Invoice-${formik.values.invoiceNumber || "001"}.pdf`);
 
-        pdf.save(`Invoice-$ {formik.values.invoiceNumber || "001"}.pdf`);
+        buttonRef.current!.style.display = "flex";
+
       };
     }
     catch (error) {
@@ -94,25 +122,25 @@ function App() {
     }
   };
 
-  const inputClass = `w-full bg-slate-900/80 flex justify-center border border-slate-600 Fh-12 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition`
+  const inputClass = `w-full bg-slate-900/80 flex justify-center border border-slate-600 h-12 rounded-xl p-3 text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition`
 
   return (
     <>
 
-      <div className=" flex min-h-screen bg-gray-900 text-white p-6 mb-8">
+      <div className=" flex min-h-screen p-6 bg-gray-900 text-white">
         <Sidebar />
 
         <div className="flex-1">
-          <header className="h-20 bg-slate-900 border-b border-slate-700 flex justify-between items-center px-8 mb-10">
+          <header className="h-15 p-4 bg-slate-900 border border-slate-700 rounded-lg flex justify-between items-center px-8">
             <input
               type="text"
               placeholder="Search..."
               className="bg-slate-800 px-4 outline-none py-2 m-3 text-gray-300 rounded-xl focus-border-blue-500 rounded-r-xl w-80" />
 
             <div className="flex items-center gap-6">
-              <button className="text-xlhover:text-blue-400 transition">🔔</button>
+              <button className="text-xl hover:text-blue-400 transition">🔔</button>
               <img
-                src="httpps://i.pravatar.cc.45"
+                src="httpps://i.pravatar.cc/45"
                 alt=""
                 className="w-10 h-10 bg-blue-500 border rounded-full"
               />
@@ -125,134 +153,153 @@ function App() {
             </div>
           </header>
 
-          <main className="bg-slate-800 flex-1 flex justify-center items-start rounded-2xl p-6 shadow-xl">
+          <main className="bg-slate-800 flex-1 flex justify-center items-start rounded-2xl shadow-xl">
             <div>
               <form
                 ref={invoiceRef}
                 onSubmit={formik.handleSubmit}
                 className="
-     w-full
-     max-w-screen-xl
-     mx-auto
-     bg-gray-900
-     rounded-3xl
-     border border-slate-700
-     p-10
-     ">
-                <h1 className="text-5xl font-bold mb-8 flex items-center justify-center tracking-wide">
+               w-full
+               max-w-screen-xl
+               mx-auto
+               bg-gray-900
+               rounded-3xl
+               border border-slate-700
+               p-4
+               ">
+                <h1 className="text-5xl font-bold mb-4 flex items-center justify-center tracking-wide">
                   VAT Invoice No. 4/2026 </h1>
 
-                <h2 className="text-lg font-bold text-xl text-white mb-6 pb-2">
+                <h2 className="text-lg font-bold text-xl text-white mb-4 pb-2">
                   Invoice Details
                 </h2>
 
-                <div className=" grid md:grid-cols-3 gap-4 bg-gray-800 text-white mb-6">
+                <div className="flex flex-cols-1 gap-1 p-3 bg-gray-800 rounded-xl border border-gray-700 text-gray-500 mb-4">
+                  <label className="text-m gap-2 p-3 flex items-center font-semibold text-gray-200">InvoiceNumber:</label>
                   <input
                     name="invoiceNumber"
                     value={formik.values.invoiceNumber}
                     onChange={formik.handleChange}
-                    placeholder="Invoice Number"
+                    placeholder="Invoice Number "
                     className={`${inputClass} w-full`}
                   />
-
+                  <label className="text-m gap-2 p-3 flex items-center font-semibold text-gray-200">InvoiceDate:</label>
                   <input
                     type="date"
                     name="invoiceDate"
                     value={formik.values.invoiceDate}
                     onChange={formik.handleChange}
+                    placeholder="InvoiceDate"
                     className={`${inputClass} w-full`}
                   />
-
+                  <label className="text-m gap-2 p-3 flex items-center font-semibold text-gray-200">DueDate:</label>
                   <input
                     type="date"
                     name="dueDate"
                     value={formik.values.dueDate}
                     onChange={formik.handleChange}
+                    placeholder="Duedate"
                     className={`${inputClass} w-full`}
                   />
                 </div>
 
-                <h2 className="text-lg font-bold mb-6">
+                <h2 className="text-lg font-bold mb-4">
                   1.Basic Information
                 </h2>
                 <div className="
-        bg-white/5
-        border border-white/10
-        rounded-2xl
-        p-6
-        mb-8">
+                bg-white/5
+                border border-white/10
+                rounded-2xl
+                p-4
+                mb-3">
                   <div className="grid md:grid-cols-3 gap-4">
-                    <input type="text"
-                      name="clientName"
-                      placeholder="Client Name"
-                      value={formik.values.clientName}
-                      onChange={formik.handleChange}
-                      className={`${inputClass} w-full`}
-                    />
+                    <div>
+                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Client Name</label>
+                      <input type="text"
+                        name="clientName"
+                        placeholder="Client Name"
+                        value={formik.values.clientName}
+                        onChange={formik.handleChange}
+                        className={`${inputClass} w-full`}
+                      />
+                    </div>
 
-                    <input type="text"
-                      name="address"
-                      placeholder="Client Address"
-                      value={formik.values.address}
-                      onChange={formik.handleChange}
-                      className={`${inputClass} w-full`}
-                    />
+                    <div>
+                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Client Address</label>
+                      <input type="text"
+                        name="address"
+                        placeholder="Client Address"
+                        value={formik.values.address}
+                        onChange={formik.handleChange}
+                        className={`${inputClass} w-full`}
+                      />
+                    </div>
 
-                    <input type="date"
-                      className={`${inputClass} w-full`}
-                    />
+                    <div>
+                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Invoice Date</label>
+                      <input type="date"
+                        name="InvoiceDate"
+                        placeholder="Invoice Date"
+                        className={`${inputClass} w-full`}
+                      />
+                    </div>
 
-                    <input type="text"
-                      placeholder=" Date Format"
-                      className={`${inputClass} w-full`}
-                    />
+                    <div>
+                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Date Format</label>
+                      <input type="text"
+                        placeholder="Date Format"
+                        name="Date"
+                        className={`${inputClass} w-full`}
+                      />
+                    </div>
 
-                    <input type="date"
-                      className={`${inputClass} w-full`}
-                    />
-
-                    <input type="date"
-                      className={`${inputClass} w-full`}
-                    />
+                    <div>
+                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Due Date</label>
+                      <input type="date"
+                        name="DueDate"
+                        placeholder="DueDate"
+                        className={`${inputClass} w-full`}
+                      />
+                    </div>
 
                   </div>
                 </div>
 
-                <h2 className="text-xl font-bold mb-4 mt-6">
+                <h2 className="text-xl font-bold mb-3 mt-4">
                   2. Add Goods/Services
                 </h2>
 
-                <div className="bg-slate-850 p-5 border border-white/10 rounded-2xl">
+                <div className="bg-slate-850 no-print p-3 border border-white/10 rounded-2xl">
 
                   <button
                     type="button"
                     onClick={addItem}
                     className="
-       bg-green-600 
+       bg-green-600
        hover:bg-green-700 
        hover:scale-105
        transition
        duration-300
        px-5
-       py-2  
+       py-2
        mt-2
-       p-5
+       p-3
        rounded-2xl 
        font-semibold 
        rounded-lg 
-       mb-6">
+       mb-4">
 
                     +Add Goods
 
                   </button>
 
                   <div className="bg-salte-700
-       border border-white/10
-       rounded-lg 
-       px-3 
-       py-2">
+                  border border-white/10
+                  rounded-lg 
+                  px-3 
+                  py-2">
 
-                    <div className="grid grid-cols-14 bg-slate-800 border border-gray-600 rounded-xl gap-5 items-center py-3 px-6 mt-5 font-semibold text-gary-400">
+                    <div className="grid grid-cols-14 bg-slate-800 border border-gray-600 rounded-xl gap-5 items-center py-3 px-6 mt-3 font-semibold text-gary-400">
 
                       <div className="col-span-5 text-center">Description</div>
                       <div className="col-span-2 text-center">Qty</div>
@@ -270,15 +317,19 @@ function App() {
                       <input
                         type="text"
                         value={item.description}
-                        onChange={(e) => formik.setFieldValue(`items[${index}].quantity`, e.target.value)}
+                        onChange={(e) => formik.setFieldValue(`items[${index}].description`, e.target.value)}
                         className={`${inputClass} w-full`}
                       />
                     </div>
                     <div className="col-span-2 font-semibold flex justify-center items-center">
                       <input
                         type="number"
+                        min="0"
                         value={item.quantity}
-                        onChange={(e) => formik.setFieldValue(`items[${index}].quantity`, e.target.value)}
+                        onChange={(e) => {
+                          const value = Math.max(0, Number(e.target.value));
+                          formik.setFieldValue(`items[${index}].quantity`, value);
+                        }}
                         className={`${inputClass} w-full`}
                       />
                     </div>
@@ -286,8 +337,13 @@ function App() {
                     <div className="col-span-2 font-semibold flex justify-center items-center">
                       <input
                         type="number"
+                        min="0"
                         value={item.unitRate}
-                        onChange={(e) => formik.setFieldValue(`items[${index}].unitRate`, e.target.value)}
+                        onChange={(e) => {
+                          const value = Math.max(0, Number(e.target.value));
+                          formik.setFieldValue(`items[${index}].unitRate`, value);
+                        }}
+
                         className={`${inputClass} w-full`}
                       />
                     </div>
@@ -308,13 +364,13 @@ function App() {
 
 
 
-                <div className="flex justify-end mt-8">
+                <div className="flex justify-end mt-5">
 
-                  <div className="w-72 bg-slate-800 p-6 rounded-2xl text-right text-gray-300 font-semibold space-y-1 shadow-xl">
+                  <div className="w-72 bg-slate-800 p-4 rounded-2xl text-right text-gray-300 font-semibold space-y-1 shadow-xl">
 
                     <div className="flex justify-between mb-3">
                       <span>Subtotal</span>
-                      <span> Amount:{subtotal.toLocaleString("en-IN")} </span>
+                      <span>Amount: {subtotal.toLocaleString("en-IN")} </span>
                     </div>
 
                     <div className="flex justify-between mb-3">
@@ -329,21 +385,21 @@ function App() {
         bg-slate-700
         border border-slate-700
         rounded-2xl
-        p-6
+        p-2
         w-60
         shadow-xl
         text-xl 
         font-bold">
 
                         <span>Total</span>
-                        <span>Amount:{grandTotal.toLocaleString("en-IN")}</span>
+                        <span> {grandTotal.toLocaleString("en-IN")} /-</span>
                       </div>
                     </div>
 
                   </div>
                 </div>
 
-                <div className="flex justify-end mt-10">
+                <div className="flex no-print justify-end mt-2">
                   <div className="text-center">
                     <div className="border-b border-gray-400 w-48 mb-2"></div>
                     <p className="text-xl">Authorized Signature</p>
@@ -351,13 +407,16 @@ function App() {
                 </div>
 
 
-                <div className="flex justify-end mt-6">
+                <div
+                  ref={buttonRef}
+                  className="flex no-print justify-end">
+
                   <button
                     type="button"
                     onClick={generatePDF}
                     className="
         w-full
-        mt-8
+        mt-3
         bg-blue-600
         text-white
         transition
@@ -372,7 +431,7 @@ function App() {
                   </button>
                 </div>
 
-                <div className="text-center mt-10">
+                <div className="text-center">
                   <p className="text-green-400 text-lg font-semibold">
                     Thankyou for your business!
                   </p>
