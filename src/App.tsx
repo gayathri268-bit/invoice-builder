@@ -35,6 +35,7 @@ function App() {
 
   const invoiceRef = useRef<HTMLFormElement>(null);
   const buttonRef = useRef<HTMLDivElement>(null);
+  const printRef = useRef<HTMLDivElement>(null);
 
   const addItem = () => {
     formik.setFieldValue("items", [
@@ -61,66 +62,42 @@ function App() {
 
   const grandTotal = subtotal + tax;
 
+ const generatePDF = async () => {
+  try {
 
-  const generatePDF = async () => {
-    try {
+    if (!printRef.current) return;
+    buttonRef.current!.style.display = "none";
+    
+    await new Promise(resolve => 
+    setTimeout(resolve, 100)
+    );
+    
+    const dataUrl = await toPng(printRef.current, {
+      pixelRatio: 1,
+      backgroundColor: "#ffffff",
+    });
 
-      if (!invoiceRef.current) return;
-      buttonRef.current!.style.display = "none";
-
-      await new Promise(resolve =>
-        setTimeout(resolve, 100)
-      );
-
-      const dataUrl = await toPng(invoiceRef.current, {
-        pixelRatio: 2,
-        backgroundColor: "#0f172a",
-      });
-
-      const img = new Image();
-      img.src = dataUrl;
-
-
+    const img = new Image();
+    img.src = dataUrl;
+    img.onload = () => {
+      const scale = 0.5;
+      const pdfWidth = img.width * scale;
+      const pdfHeight = img.height * scale;
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "px",
-        format: "a4",
+        format: [pdfWidth, pdfHeight],
       });
 
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-
-      img.onload = () => {
-        const pdfHeight = (img.height * pdfWidth) / img.width;
-       
-       pdf.setFillColor(15, 23, 42);
-       pdf.rect(
-        0,
-        0,
-        pdf.internal.pageSize.getWidth(),
-        pdf.internal.pageSize.getHeight(),
-        "F"
-       )
-
-        pdf.addImage(
-          dataUrl,
-          "PNG",
-          0,
-          0,
-          pdfWidth,
-          pdfHeight
-        );
-
-        pdf.save(`Invoice-${formik.values.invoiceNumber || "001"}.pdf`);
-
-        buttonRef.current!.style.display = "flex";
-
-      };
-    }
-    catch (error) {
-      console.error(error);
-      alert("Error creating PDF");
-    }
-  };
+      pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`Invoice-${formik.values.invoiceNumber || "001"}.pdf`);
+      buttonRef.current!.style.display = "flex";
+    };
+  } catch (error) {
+    console.error(error);
+    alert("Error creating PDF");
+  }
+};
 
   const inputClass = `w-full bg-slate-900/80 flex justify-center border border-slate-600 h-12 rounded-xl p-3 text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition`
 
@@ -236,28 +213,10 @@ function App() {
                     </div>
 
                     <div>
-                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Invoice Date</label>
-                      <input type="date"
-                        name="InvoiceDate"
-                        placeholder="Invoice Date"
-                        className={`${inputClass} w-full`}
-                      />
-                    </div>
-
-                    <div>
                       <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Date Format</label>
                       <input type="text"
                         placeholder="Date Format"
                         name="Date"
-                        className={`${inputClass} w-full`}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Due Date</label>
-                      <input type="date"
-                        name="DueDate"
-                        placeholder="DueDate"
                         className={`${inputClass} w-full`}
                       />
                     </div>
@@ -275,19 +234,19 @@ function App() {
                     type="button"
                     onClick={addItem}
                     className="
-       bg-green-600
-       hover:bg-green-700 
-       hover:scale-105
-       transition
-       duration-300
-       px-5
-       py-2
-       mt-2
-       p-3
-       rounded-2xl 
-       font-semibold 
-       rounded-lg 
-       mb-4">
+                    bg-green-600
+                    hover:bg-green-700 
+                    hover:scale-105
+                    transition
+                    duration-300
+                    px-5
+                    py-2
+                    mt-2
+                    p-3
+                    rounded-2xl 
+                    font-semibold 
+                    rounded-lg 
+                    mb-4">
 
                     +Add Goods
 
@@ -380,16 +339,16 @@ function App() {
                     <div className="border-t border-gray-600 pt-3">
 
                       <div className="
-        flex 
-        justify-between
-        bg-slate-700
-        border border-slate-700
-        rounded-2xl
-        p-2
-        w-60
-        shadow-xl
-        text-xl 
-        font-bold">
+                       flex 
+                       justify-between
+                       bg-slate-700
+                       border border-slate-700
+                       rounded-2xl
+                       p-2
+                       w-60
+                       shadow-xl
+                       text-xl 
+                       font-bold">
 
                         <span>Total</span>
                         <span> {grandTotal.toLocaleString("en-IN")} /-</span>
@@ -415,18 +374,18 @@ function App() {
                     type="button"
                     onClick={generatePDF}
                     className="
-        w-full
-        mt-3
-        bg-blue-600
-        text-white
-        transition
-        duration-300
-        px-8 
-        py-4 
-        font-bold 
-        hover:bg-blue-700
-        border border-black 
-        rounded-xl">
+                    w-full
+                    mt-3
+                    bg-blue-600
+                    text-white
+                    transition
+                    duration-300
+                    px-8 
+                    py-4 
+                    font-bold 
+                    hover:bg-blue-700
+                    border border-black 
+                    rounded-xl">
                     Generate Invoice
                   </button>
                 </div>
@@ -442,11 +401,88 @@ function App() {
                   © 2026 Invoice Builder
                 </p>
 
-              </form>
-            </div>
-          </main>
-        </div>
+               </form>
+             </div>
+
+             </main>
+         </div>
+
+    </div>
+
+         
+      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "40px", width: "794px" }}>
+        
+        <h1 style={{ textAlign: "center", fontSize: "28px", fontWeight: "bold", marginBottom: "20px" }}>VAT Invoice No. 4/2026</h1>
+        
+        <div style={{ marginBottom: "16px" }}>
+        
+          <p><strong>Invoice Number:</strong> {formik.values.invoiceNumber}</p>
+          <p><strong>Invoice Date:</strong> {formik.values.invoiceDate}</p>
+          <p><strong>Due Date:</strong> {formik.values.dueDate}</p>
+        
       </div>
+       
+        <div style={{ marginBottom: "16px" }}>
+          
+          <p><strong>Client Name:</strong> {formik.values.clientName}</p>
+          <p><strong>Address:</strong> {formik.values.address}</p>
+      
+        </div>
+      
+          <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "20px" }}>
+        
+           <thead>
+           <tr style={{ background: "#f3f4f6" }}>
+    
+              <th style={{ border: "1px solid #ddd", padding: "10px", textAlign: "left" }}>Description</th>
+              <th style={{ border: "1px solid #ddd", padding: "10px", textAlign: "center" }}>Qty</th>
+              <th style={{ border: "1px solid #ddd", padding: "10px", textAlign: "center" }}>Unit Price</th>
+              <th style={{ border: "1px solid #ddd", padding: "10px", textAlign: "center" }}>Amount</th>
+    
+            </tr>
+             </thead>
+          
+           <tbody>
+            {formik.values.items.map((item, index) => (
+          
+              <tr key={index}>
+                <td style={{ border: "1px solid #ddd", padding: "10px" }}>{item.description}</td>
+                <td style={{ border: "1px solid #ddd", padding: "10px", textAlign: "center" }}>{item.quantity}</td>
+                <td style={{ border: "1px solid #ddd", padding: "10px", textAlign: "center" }}>{item.unitRate}</td>
+                <td style={{ border: "1px solid #ddd", padding: "10px", textAlign: "center" }}>{(item.quantity * item.unitRate).toLocaleString("en-IN")}</td>
+              </tr>
+          
+            ))
+            }
+
+          </tbody>
+        
+       </table>
+
+        <div style={{ textAlign: "right", marginBottom: "20px" }}>
+        
+           <p><strong>Subtotal:</strong> {subtotal.toLocaleString("en-IN")}</p>
+           <p><strong>Tax (18%):</strong> {tax.toLocaleString("en-IN")}</p>
+           <p style={{ fontSize: "20px", fontWeight: "bold" }}>Total: {grandTotal.toLocaleString("en-IN")} /-</p>
+        
+        </div>
+        
+         <div style={{ textAlign: "right", marginTop: "40px" }}>
+        
+          <div style={{ borderTop: "1px solid black", width: "200px", marginLeft: "auto", paddingTop: "8px" }}>
+        
+            <p>Authorized Signature</p>
+        
+          </div>
+        
+        </div>
+        
+        <p style={{ textAlign: "center", marginTop: "20px", color: "gray" }}>Thank you for your business!</p>
+        <p style={{ textAlign: "center", color: "gray" }}>© 2026 Invoice Builder</p>
+      
+      </div>
+
+
     </>
   );
 }
