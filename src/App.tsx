@@ -87,7 +87,7 @@ function App() {
     const img = new Image();
     img.src = dataUrl;
     img.onload = () => {
-      const scale = 0.5;
+      const scale = 0.75;
       const pdfWidth = img.width * scale;
       const pdfHeight = img.height * scale;
       const pdf = new jsPDF({
@@ -114,42 +114,50 @@ function App() {
         <Sidebar />
 
         <div className="flex-1">
+         
           <header className="h-15 p-4 bg-slate-900 border border-slate-700 rounded-lg flex justify-between items-center px-8">
+         
             <input
               type="text"
               placeholder="Search..."
               className="bg-slate-800 px-4 outline-none py-2 m-3 text-gray-300 rounded-xl focus-border-blue-500 rounded-r-xl w-80" />
 
             <div className="flex items-center gap-6">
+         
               <button className="text-xl hover:text-blue-400 transition">🔔</button>
+         
               <img
                 src="httpps://i.pravatar.cc/45"
                 alt=""
                 className="w-10 h-10 bg-blue-500 border rounded-full"
               />
               <div>
+         
                 <p className="text-sm text-gray-400">
                   Manager
                 </p>
+         
               </div>
 
             </div>
           </header>
 
           <main className="bg-slate-800 flex-1 flex justify-center items-start rounded-2xl shadow-xl">
+         
             <div>
+         
               <form
                 ref={invoiceRef}
                 onSubmit={formik.handleSubmit}
                 className="
-               w-full
-               max-w-screen-xl
-               mx-auto
-               bg-gray-900
-               rounded-3xl
-               border border-slate-700
-               p-4
-               ">
+                w-full
+                max-w-screen-xl
+                mx-auto
+                bg-gray-900
+                rounded-3xl
+                border border-slate-700
+                p-4
+                ">
                 <h1 className="text-5xl font-bold mb-4 flex items-center justify-center tracking-wide">
                   VAT Invoice No. 4/2026 </h1>
 
@@ -158,7 +166,9 @@ function App() {
                 </h2>
 
                 <div className="flex flex-cols-1 gap-1 p-3 bg-gray-800 rounded-xl border border-gray-700 text-gray-500 mb-4">
+
                   <label className="text-m gap-2 p-3 flex items-center font-semibold text-gray-200">InvoiceNumber:</label>
+
                   <input
                     name="invoiceNumber"
                     value={formik.values.invoiceNumber}
@@ -166,7 +176,9 @@ function App() {
                     placeholder="Invoice Number "
                     className={`${inputClass} w-full`}
                   />
+
                   <label className="text-m gap-2 p-3 flex items-center font-semibold text-gray-200">InvoiceDate:</label>
+
                   <input
                     type="date"
                     name="invoiceDate"
@@ -175,7 +187,9 @@ function App() {
                     placeholder="InvoiceDate"
                     className={`${inputClass} w-full`}
                   />
+
                   <label className="text-m gap-2 p-3 flex items-center font-semibold text-gray-200">DueDate:</label>
+
                   <input
                     type="date"
                     name="dueDate"
@@ -189,15 +203,20 @@ function App() {
                 <h2 className="text-lg font-bold mb-4">
                   1.Basic Information
                 </h2>
+
                 <div className="
                 bg-white/5
                 border border-white/10
                 rounded-2xl
                 p-4
                 mb-3">
+
                   <div className="grid md:grid-cols-3 gap-4">
+
                     <div>
+
                       <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Client Name</label>
+
                       <input type="text"
                         name="clientName"
                         placeholder="Client Name"
@@ -208,7 +227,9 @@ function App() {
                     </div>
 
                     <div>
+
                       <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Client Address</label>
+
                       <input type="text"
                         name="address"
                         placeholder="Client Address"
@@ -219,7 +240,9 @@ function App() {
                     </div>
 
                     <div>
+
                       <label className="text-m gap-2 p-2 flex items-center font-semibold text-gray-200">Date Format</label>
+
                       <input type="text"
                         placeholder="Date Format"
                         name="Date"
@@ -276,9 +299,12 @@ function App() {
                 </div>
 
                 {formik.values.items.map((item, index) => (
-                  <div key={index}
-                    className="grid grid-cols-12 gap-4 items-center border border-slate-700 rounded-lg p-3 mb-3">
-                    <div className="col-span-4 font-semibold flex justify-center items-center">
+
+                 <div key={index}
+                    className ="grid grid-cols-12 gap-4 items-center border border-slate-700 rounded-lg p-3 mb-3">
+                  
+                  <div className="col-span-4 font-semibold flex justify-center items-center">
+                  
                       <input
                         type="text"
                         value={item.description}
@@ -286,7 +312,9 @@ function App() {
                         className={`${inputClass} w-full`}
                       />
                     </div>
+                    
                     <div className="col-span-2 font-semibold flex justify-center items-center">
+                    
                       <input
                         type="number"
                         min="0"
@@ -300,6 +328,7 @@ function App() {
                     </div>
 
                     <div className="col-span-2 font-semibold flex justify-center items-center">
+                    
                       <input
                         type="number"
                         min="0"
@@ -318,6 +347,7 @@ function App() {
                     </div>
 
                     <div className="col-span-1 flex justify-center items-center">
+                    
                       <button
                         type="button"
                         onClick={() => deleteItem(index)}
@@ -327,21 +357,24 @@ function App() {
 
                 ))}
 
-
-
                 <div className="flex justify-end mt-5">
 
                   <div className="w-72 bg-slate-800 p-4 rounded-2xl text-right text-gray-300 font-semibold space-y-1 shadow-xl">
 
                     <div className="flex justify-between mb-3">
+
                       <span>Subtotal</span>
                       <span>Amount: {subtotal.toLocaleString("en-IN")} </span>
+
                     </div>
 
                     <div className="flex justify-between mb-3">
+
                       <span>Tax (18%)</span>
                       <span> Amount: {tax.toLocaleString("en-IN")}</span>
+
                     </div>
+
                     <div className="border-t border-gray-600 pt-3">
 
                       <div className="
@@ -356,8 +389,9 @@ function App() {
                        text-xl 
                        font-bold">
 
-                        <span>Total</span>
-                        <span> {grandTotal.toLocaleString("en-IN")} /-</span>
+                       <span>Total</span>
+                      <span> {grandTotal.toLocaleString("en-IN")} /-</span>
+
                       </div>
                     </div>
 
@@ -365,9 +399,13 @@ function App() {
                 </div>
 
                 <div className="flex no-print justify-end mt-2">
+                  
                   <div className="text-center">
+                  
                     <div className="border-b border-gray-400 w-48 mb-2"></div>
+                  
                     <p className="text-xl">Authorized Signature</p>
+                  
                   </div>
                 </div>
 
@@ -397,9 +435,11 @@ function App() {
                 </div>
 
                 <div className="text-center">
+                  
                   <p className="text-green-400 text-lg font-semibold">
                     Thankyou for your business!
                   </p>
+                
                 </div>
 
 
@@ -416,7 +456,7 @@ function App() {
     </div>
 
          
-      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "40px", width: "794px" }}>
+      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "40px", width: "1000px" }}>
         
         <h1 style={{ textAlign: "center", fontSize: "28px", fontWeight: "bold", marginBottom: "20px" }}>VAT Invoice No. 4/2026</h1>
         
