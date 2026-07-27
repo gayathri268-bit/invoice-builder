@@ -62,21 +62,28 @@ function App() {
 
   const grandTotal = subtotal + tax;
 
- const generatePDF = async () => {
+  const generatePDF = async () => {
   try {
-
     if (!printRef.current) return;
     buttonRef.current!.style.display = "none";
     
-    await new Promise(resolve => 
-    setTimeout(resolve, 100)
-    );
+    printRef.current.style.position = "fixed";
+    printRef.current.style.left = "0";
+    printRef.current.style.top = "0";
+    printRef.current.style.zIndex = "9999";
+    
+    await new Promise(resolve => setTimeout(resolve, 300));
     
     const dataUrl = await toPng(printRef.current, {
       pixelRatio: 1,
       backgroundColor: "#ffffff",
     });
-
+    
+    printRef.current.style.position = "absolute";
+    printRef.current.style.left = "-9999px";
+    printRef.current.style.top = "0";
+    printRef.current.style.zIndex = "-1";
+    
     const img = new Image();
     img.src = dataUrl;
     img.onload = () => {
@@ -88,7 +95,6 @@ function App() {
         unit: "px",
         format: [pdfWidth, pdfHeight],
       });
-
       pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
       pdf.save(`Invoice-${formik.values.invoiceNumber || "001"}.pdf`);
       buttonRef.current!.style.display = "flex";
