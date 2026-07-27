@@ -87,7 +87,7 @@ function App() {
     const img = new Image();
     img.src = dataUrl;
     img.onload = () => {
-      const scale = 0.75;
+      const scale = ;
       const pdfWidth = img.width * scale;
       const pdfHeight = img.height * scale;
       const pdf = new jsPDF({
