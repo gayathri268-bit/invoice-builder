@@ -205,11 +205,11 @@ function App() {
                 </h2>
 
                 <div className="
-                bg-white/5
-                border border-white/10
-                rounded-2xl
-                p-4
-                mb-3">
+                     bg-white/5
+                     border border-white/10
+                     rounded-2xl
+                     p-4
+                     mb-3">
 
                   <div className="grid md:grid-cols-3 gap-4">
 
@@ -442,7 +442,6 @@ function App() {
                 
                 </div>
 
-
                 <p className="text-center text-sm text-slate-400 mt-8">
                   © 2026 Invoice Builder
                 </p>
@@ -456,7 +455,7 @@ function App() {
     </div>
 
          
-      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "40px", width: "1000px" }}>
+      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "40px", width: "1050px" }}>
         
         <h1 style={{ textAlign: "center", fontSize: "28px", fontWeight: "bold", marginBottom: "20px" }}>VAT Invoice No. 4/2026</h1>
         
