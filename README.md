@@ -10,9 +10,9 @@ A professional VAT Invoice Builder web application built with React and TypeScri
 - Responsive and modern UI
 
 ## Tech Stack
-- React JS
+- React
 - TypeScript
-- TailwindCSS
+- Tailwind CSS
 - Formik (form management)
 - jsPDF + html-to-image (PDF export)
 
