@@ -58,55 +58,56 @@ function App() {
       Number(item.unitRate),
     0
   )
-  const tax = subtotal * 0.18;
+   const tax = subtotal * 0.18;
 
-  const grandTotal = subtotal + tax;
+   const grandTotal = subtotal + tax;
 
-  const generatePDF = async () => {
-  try {
-    if (!printRef.current) return;
-    buttonRef.current!.style.display = "none";
+    const inputClass = `w-full bg-slate-900/80 flex justify-center border border-slate-600 h-12 rounded-xl p-3 text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition`
     
+    const generatePDF = async () => { 
+    try {
+   
+      if (!printRef.current) return;
+    buttonRef.current!.style.display = "none";
+
     printRef.current.style.position = "fixed";
     printRef.current.style.left = "0";
     printRef.current.style.top = "0";
     printRef.current.style.zIndex = "9999";
-    
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
+    printRef.current.style.opacity = "1";
+
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     const dataUrl = await toPng(printRef.current, {
-      pixelRatio: 1,
+      pixelRatio: 2,
       backgroundColor: "#ffffff",
     });
-    
+
     printRef.current.style.position = "absolute";
     printRef.current.style.left = "-9999px";
     printRef.current.style.top = "0";
     printRef.current.style.zIndex = "-1";
-    
+
     const img = new Image();
     img.src = dataUrl;
     img.onload = () => {
-      const scale = 2;
-      const pdfWidth = img.width * scale;
-      const pdfHeight = img.height * scale;
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "px",
-        format: [pdfWidth, pdfHeight],
-      });
-      pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+      
+      const pdf = new jsPDF("p", "px", "a4")
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = (img.height * pageWidth) / img.width;
+
+      pdf.addImage(dataUrl, "PNG", 10, 10, pageWidth - 20 , pageHeight - 20);
+      
       pdf.save(`Invoice-${formik.values.invoiceNumber || "001"}.pdf`);
       buttonRef.current!.style.display = "flex";
     };
+
   } catch (error) {
     console.error(error);
     alert("Error creating PDF");
   }
 };
-
-  const inputClass = `w-full bg-slate-900/80 flex justify-center border border-slate-600 h-12 rounded-xl p-3 text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition`
-
   return (
     <>
 
@@ -409,7 +410,6 @@ function App() {
                   </div>
                 </div>
 
-
                 <div
                   ref={buttonRef}
                   className="flex no-print justify-end">
@@ -455,7 +455,7 @@ function App() {
     </div>
 
          
-      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "40px", width: "1050px" }}>
+      <div ref={printRef} style={{ position: "absolute", left: "-9999px", background: "white", color: "black", padding: "20px", width: "800px" }}>
         
         <h1 style={{ textAlign: "center", fontSize: "28px", fontWeight: "bold", marginBottom: "20px" }}>VAT Invoice No. 4/2026</h1>
         
@@ -512,7 +512,7 @@ function App() {
         
         </div>
         
-         <div style={{ textAlign: "right", marginTop: "40px" }}>
+         <div style={{ textAlign: "right", marginTop: "30px" }}>
         
           <div style={{ borderTop: "1px solid black", width: "200px", marginLeft: "auto", paddingTop: "8px" }}>
         
